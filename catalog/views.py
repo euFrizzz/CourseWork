@@ -9,6 +9,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ProductSerializer
     permission_classes = [permissions.AllowAny]
     filterset_class = ProductFilter
+    search_fields = ["name"]
 
 class SelectionViewSet(
     mixins.CreateModelMixin,
