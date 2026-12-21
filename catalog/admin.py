@@ -28,12 +28,11 @@ class ProductResource(resources.ModelResource):
             return f"{product.storage_gb // 1024} ТБ ({product.storage_gb} ГБ)"
         return f"{product.storage_gb} ГБ"
 
-
+#настройка 5 - редактирование устройств прямо внутри карточки категории
 class ProductInline(admin.TabularInline):
     model = Product
     extra = 0
     fields = ("name", "storage_gb", "price", "refurbished", "archived")
-
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -49,6 +48,9 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(ExportMixin, SimpleHistoryAdmin):
     resource_class = ProductResource
+    history_list_display = ["price", "storage_gb"]
+
+    #Настройка 1: list_display + вычисляемая колонка через @admin.display
     list_display = (
         "id",
         "name",
@@ -59,7 +61,14 @@ class ProductAdmin(ExportMixin, SimpleHistoryAdmin):
         "archived",
     )
     list_filter = ("category", "refurbished", "archived")
+
+    #Настройка 2: search_fields - быстрый поиск по названию устройства
     search_fields = ("name",)
+
+    #Настройка 3: list_filter - фильтрация каталога по категории и статусам
+    list_filter = ("category", "refurbished", "archived")
+
+    #Настройка 4: fieldsets — логическая группировка полей в форме редактирования
     fieldsets = (
         ("Основная информация", {"fields": ("name", "category", "storage_gb")}),
         ("Цена и статус", {"fields": ("price", "refurbished", "archived")}),
