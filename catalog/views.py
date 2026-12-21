@@ -1,6 +1,6 @@
 from rest_framework import permissions, viewsets, mixins
 from .models import Product, Selection
-from .serializator import ProductSerializer, SelectionSerializer
+from .serializers import ProductSerializer, SelectionSerializer
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
@@ -18,7 +18,7 @@ class SelectionViewSet(
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Selection.objects.filter(owner=self.request.user)
+        return Selection.objects.filter(owner=self.request.user).order_by("id")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
