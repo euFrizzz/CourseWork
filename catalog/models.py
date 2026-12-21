@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-
+from simple_history.models import HistoricalRecords
 
 class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name="Название категории")
@@ -21,6 +21,7 @@ class Product(models.Model):
     refurbished = models.BooleanField(default=False, verbose_name="Восстановленное")
     storage_gb = models.PositiveIntegerField(verbose_name="Объём памяти (ГБ)")
     archived = models.BooleanField(default=False, verbose_name="В архиве")
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
