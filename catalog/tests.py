@@ -141,3 +141,41 @@ class ProductPaginationTests(APITestCase):
         ids_page1 = {item["id"] for item in page1.data["results"]}
         ids_page2 = {item["id"] for item in page2.data["results"]}
         self.assertEqual(len(ids_page1 | ids_page2), 11)
+
+
+    def test_accessory_compatible_with_two_products_edge_case(self):
+        product_a = Product.objects.create(
+            name="iPhone A", category=self.category, price="800.00", storage_gb=128
+        )
+        product_b = Product.objects.create(
+            name="iPhone B", category=self.category, price="900.00", storage_gb=256
+        )
+        product_c = Product.objects.create(
+            name="iPhone C", category=self.category, price="1000.00", storage_gb=512
+        )
+
+        accessory = Accessory.objects.create(name="Универсальный кабель")
+        accessory.products.add(product_a, product_b)
+
+        self.client.force_authenticate(user=self.user1)
+
+        res_a = self.client.post("/api/selections/", {"product": product_a.pk, "accessory": accessory.pk}, format="json")
+        res_b = self.client.post("/api/selections/", {"product": product_b.pk, "accessory": accessory.pk}, format="json")
+        res_c = self.client.post("/api/selections/", {"product": product_c.pk, "accessory": accessory.pk}, format="json")
+
+        self.assertEqual(res_a.status_code, 201)
+        self.assertEqual(res_b.status_code, 201)
+        self.assertEqual(res_c.status_code, 400)
+        self.assertEqual(Selection.objects.count(), 2)
+
+    def test_duplicate_selection_returns_400(self):
+        self.client.force_authenticate(user=self.user1)
+        payload = {"product": self.product.pk, "accessory": self.compatible_accessory.pk}
+
+        first = self.client.post("/api/selections/", payload, format="json")
+        second = self.client.post("/api/selections/", payload, format="json")
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 400)
+        self.assertEqual(Selection.objects.count(), 1)
+

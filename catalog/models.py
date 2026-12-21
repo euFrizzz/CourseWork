@@ -59,5 +59,13 @@ class Selection(models.Model):
         verbose_name="Пользователь",
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "product", "accessory"],
+                name="unique_owner_product_accessory",
+            )
+        ]
+
     def __str__(self):
         return f"{self.owner} — {self.product} + {self.accessory}"

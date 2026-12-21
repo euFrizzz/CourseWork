@@ -24,6 +24,7 @@ class SelectionSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         product = attrs["product"]
         accessory = attrs["accessory"]
+        user = self.context["request"].user
 
         if product.archived:
             raise serializers.ValidationError(
@@ -35,4 +36,10 @@ class SelectionSerializer(serializers.ModelSerializer):
                 {"accessory": "Выбранный аксессуар не совместим с этим устройством."}
             )
 
+        if Selection.objects.filter(owner=user, product=product, accessory=accessory).exists():
+            raise serializers.ValidationError(
+                {"non_field_errors": "Такая пара устройства и аксессуара уже есть в вашей подборке."}
+            )
+
         return attrs
+
