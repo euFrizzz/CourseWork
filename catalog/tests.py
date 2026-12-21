@@ -109,3 +109,35 @@ class SelectionAPITests(APITestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["id"], sel1.id)
         self.assertEqual(Selection.objects.count(), 2)
+
+
+class ProductPaginationTests(APITestCase):
+    def setUp(self):
+        category = Category.objects.create(name="iPhone")
+        for i in range(11):
+            # Создаём 11 объектов (включая объекты с одинаковым названием)
+            Product.objects.create(
+                name="iPhone 16" if i < 5 else f"MacBook Air {i}",
+                category=category,
+                price="999.00",
+                refurbished=False,
+                storage_gb=256,
+                archived=False,
+            )
+
+    def test_products_pagination_10_per_page_and_stable_order(self):
+        page1 = self.client.get("/api/products/")
+        self.assertEqual(page1.status_code, 200)
+        self.assertEqual(page1.data["count"], 11)
+        self.assertEqual(len(page1.data["results"]), 10)
+        self.assertIsNotNone(page1.data["next"])
+
+        page2 = self.client.get("/api/products/?page=2")
+        self.assertEqual(page2.status_code, 200)
+        self.assertEqual(len(page2.data["results"]), 1)
+        self.assertIsNone(page2.data["next"])
+
+        # Проверяем, что все 11 объектов уникальны и ни один id не потерялся
+        ids_page1 = {item["id"] for item in page1.data["results"]}
+        ids_page2 = {item["id"] for item in page2.data["results"]}
+        self.assertEqual(len(ids_page1 | ids_page2), 11)

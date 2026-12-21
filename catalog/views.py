@@ -4,7 +4,7 @@ from .serializers import ProductSerializer, SelectionSerializer
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Product.objects.all()
+    queryset = Product.objects.all().order_by("name", "id")
     serializer_class = ProductSerializer
     permission_classes = [permissions.AllowAny]
 
