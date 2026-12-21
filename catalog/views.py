@@ -1,4 +1,6 @@
-from rest_framework import permissions, viewsets, mixins
+from rest_framework import permissions, viewsets, mixins, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from .filters import ProductFilter
 from .models import Product, Selection
 from .serializers import ProductSerializer, SelectionSerializer
@@ -10,6 +12,34 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
     filterset_class = ProductFilter
     search_fields = ["name"]
+
+    @action(methods=["GET"], detail=False, url_path="active")
+    def active(self, request):
+        """Только неархивные устройства"""
+        queryset = self.filter_queryset(self.get_queryset().filter(archived=False))
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(
+        methods=["POST"],
+        detail=True,
+        url_path="create-selections",
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def create_selections(self, request, pk=None):
+        """Добавить устройство в подборку (product берётся из URL)"""
+        product = self.get_object()
+        data = request.data.copy()
+        data["product"] = product.pk
+        serializer = SelectionSerializer(data=data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save(owner=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
 
 class SelectionViewSet(
     mixins.CreateModelMixin,
