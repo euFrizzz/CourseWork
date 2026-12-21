@@ -14,7 +14,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ["name"]
 
     @action(methods=["GET"], detail=False, url_path="active")
-    def active(self, request):
+    def refurbished(self, request):
         """Только неархивные устройства"""
         queryset = self.filter_queryset(self.get_queryset().filter(archived=False))
         page = self.paginate_queryset(queryset)
