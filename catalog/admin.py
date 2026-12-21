@@ -1,3 +1,7 @@
 from django.contrib import admin
+from .models import Accessory, Category, Product, Selection
 
-# Register your models here.
+admin.site.register(Category)
+admin.site.register(Product)
+admin.site.register(Accessory)
+admin.site.register(Selection)
