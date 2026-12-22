@@ -1,0 +1,10 @@
+[MAIN]
+load-plugins=pylint_django
+django-settings-module=config.settings
+ignore=migrations,manage.py,.venv,venv
+
+[FORMAT]
+max-line-length=100
+
+[MESSAGES CONTROL]
+disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,too-many-ancestors,too-few-public-methods

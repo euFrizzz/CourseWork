@@ -30,7 +30,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         url_path="create-selections",
         permission_classes=[permissions.IsAuthenticated],
     )
-    def create_selections(self, request, pk=None):
+    def create_selections(self, request, **_kwargs):
         """Добавить устройство в подборку (product берётся из URL)"""
         product = self.get_object()
         data = request.data.copy()

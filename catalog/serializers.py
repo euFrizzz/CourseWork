@@ -36,10 +36,11 @@ class SelectionSerializer(serializers.ModelSerializer):
                 {"accessory": "Выбранный аксессуар не совместим с этим устройством."}
             )
 
-        if Selection.objects.filter(owner=user, product=product, accessory=accessory).exists():
+        if (Selection.objects.filter(
+                owner=user, product=product, accessory=accessory
+        ).exists()):
             raise serializers.ValidationError(
                 {"non_field_errors": "Такая пара устройства и аксессуара уже есть в вашей подборке."}
             )
 
         return attrs
-
