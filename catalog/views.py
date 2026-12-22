@@ -13,10 +13,10 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_class = ProductFilter
     search_fields = ["name"]
 
-    @action(methods=["GET"], detail=False, url_path="active")
+    @action(methods=["GET"], detail=False, url_path="furbished")
     def refurbished(self, request):
         """Только неархивные устройства"""
-        queryset = self.filter_queryset(self.get_queryset().filter(archived=False))
+        queryset = self.filter_queryset(self.get_queryset().filter(refurbished=True))
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
