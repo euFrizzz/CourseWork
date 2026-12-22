@@ -16,13 +16,16 @@ class ProductResource(resources.ModelResource):
         fields = ("id", "category_name", "storage_display")
         export_order = ("id", "category_name", "storage_display")
 
+    #1 - отбор строк для выгрузки
     def get_export_queryset(self, request):
         queryset = super().get_export_queryset(request)
         return queryset.filter(archived=False)
 
+    #2 - форматиирование названия категории
     def dehydrate_category_name(self, product):
         return product.category.name
 
+    #3 - форматирование объема памяти
     def dehydrate_storage_display(self, product):
         if product.storage_gb >= 1024:
             return f"{product.storage_gb // 1024} ТБ ({product.storage_gb} ГБ)"
